@@ -15,7 +15,7 @@
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 </script>
 <link rel="preload" as="image" href="assets/img/logo.webp">
-<script src="assets/js/config.js"></script>
+<script src="assets/js/config.js?v=2"></script>
 <!-- Meta Pixel -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -283,7 +283,19 @@ html.m-lock,html.m-lock body{overflow:hidden}
 .foot-links a{color:var(--text2)}
 .foot-copy{font-size:11.5px;color:var(--text3);margin-top:12px}
 </style>
-</head>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "yn95dvqb9u");
+</script><script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "yn95dvqb9u");
+</script></head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -643,6 +655,7 @@ new IntersectionObserver(([e])=>{inFoot=e.isIntersecting;upd()}).observe(documen
 
 // UTM / fbclid
 const params=new URLSearchParams(location.search);
+try{ if(window.clarity){ clarity('set','ad_id',params.get('ad_id')||''); clarity('set','ad_name',params.get('utm_content')||''); clarity('set','campaign',params.get('utm_campaign')||''); } }catch(e){}
 const utm=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].map(k=>params.get(k)?k+': '+params.get(k):null).filter(Boolean);
 
 // CALL CLICKS -> Contact
@@ -681,25 +694,20 @@ document.getElementById('lead').addEventListener('submit',async e=>{
   const ph=normPh(p.value);
   if(getLeads().some(x=>x.p===ph)){showAlready();return}
   btn.disabled=true;btn.style.opacity=.7;btn.textContent='Надсилаємо…';
-  const quiz=answers.length?answers.map(x=>'• '+esc(x.q)+' — <b>'+esc(x.a)+'</b>').join('\n'):'• квіз не проходив';
-  const text=
-'🟢 <b>Нова заявка — Індексація</b>\n\n'+
-'👤 Ім\'я: <b>'+esc(f.name.value.trim()||'—')+'</b>\n'+
-'📞 Телефон: <b>'+esc(p.value.trim())+'</b>\n\n'+
-'📝 <b>Квіз:</b>\n'+quiz+'\n\n'+
-(utm.length?'📊 <b>UTM:</b>\n'+esc(utm.join('\n'))+'\n\n':'')+
-'🌐 '+esc(location.host+location.pathname)+'\n'+
-'🕒 '+new Date().toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'});
-  let ok=false;
+  // Заявка → сервер бота Захист UA: CRM Notion, картка юристам у Telegram, подія Lead у кабінет Meta (CAPI)
+  const ck=n=>{const m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):''};
+  const utmObj={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ad_id'].forEach(k=>{if(params.get(k))utmObj[k]=params.get(k)});
+  let ok=false,eventId='';
   try{
-    const r=await fetch('https://api.telegram.org/bot'+CONFIG.TG_TOKEN+'/sendMessage',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({chat_id:CONFIG.TG_CHAT_ID,text:text,parse_mode:'HTML',disable_web_page_preview:true})});
-    ok=r.ok;
+    const r=await fetch(CONFIG.LEAD_URL||'https://go.getadcora.com/lead',{method:'POST',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({name:f.name.value.trim(),phone:p.value.trim(),topic:CONFIG.TOPIC||'index',
+        quiz:answers.filter(Boolean),utm:utmObj,fbc:ck('_fbc'),fbp:ck('_fbp'),url:location.href,website:f.website.value})});
+    const d=await r.json().catch(()=>({}));
+    ok=r.ok&&d.ok;eventId=d.event_id||'';
   }catch(err){ok=false}
   if(ok){
     sent=true;saveLead(ph);
-    track('Lead',{content_name:'Indexation lead',service:answers[0]&&answers[0].a});
+    try{fbq('track','Lead',{content_name:'Indexation lead',service:answers[0]&&answers[0].a},eventId?{eventID:eventId}:{})}catch(e){}
     document.getElementById('ok').style.display='block';document.getElementById('fail').style.display='none';
     btn.textContent='✓ Надіслано';
   }else{
