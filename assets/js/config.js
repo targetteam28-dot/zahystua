@@ -1,7 +1,7 @@
 // ===== НАЛАШТУВАННЯ ЛЕНДИНГУ =====
-// Тут можна змінити піксель, бота та групу без правок у index.html
+// Заявки йдуть на сервер бота (CRM Notion + Telegram юристам + Meta CAPI). Токенів у коді сторінки немає.
 window.CONFIG = {
-  PIXEL_ID:   '1452823599154656',                               // Meta Pixel
-  TG_TOKEN:   '8114010997:AAG81WE6mvGim8GQ_9kEFNL53Dlbp5Mo-Cw', // токен бота з @BotFather
-  TG_CHAT_ID: '-1003242683906'                                  // ID групи для лідів
+  PIXEL_ID: '1452823599154656',                    // Meta Pixel
+  LEAD_URL: 'https://go.getadcora.com/lead',       // приймач заявок (сервер бота @zakhystua_bot)
+  TOPIC:    'index'                                 // тема для CRM: index — індексація
 };
